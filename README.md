@@ -4,6 +4,24 @@ Token 计次的 AI PPT 生成平台。
 
 **使用流程**：管理端签发 Token（次数/有效期/备注）→ 用户通过专属链接进入 → 上传资料（txt/md/docx/pdf/图片，图片经 VLM 转述）+ 填写提示词 + 选择模板 → LLM 生成 PPT → 画布在线编辑（拖拽/改字/换图）→ 下载 pptx。
 
+## 功能截图
+
+**管理端**：登录 → 签发 Token（次数/有效期/备注）→ 一键复制用户链接 → 禁用/启用 → 用量统计
+
+![管理端登录](docs/screenshots/01-admin-login.png)
+![Token 管理](docs/screenshots/02-admin-home.png)
+
+**用户端**：专属链接进入（可见剩余次数与历史项目）→ 三步新建（上传资料 → 提示词 → 选模板）→ 生成进度分阶段可见
+
+![项目列表](docs/screenshots/03-user-home.png)
+![填写提示词](docs/screenshots/04-new-deck-prompt.png)
+![选择模板](docs/screenshots/05-new-deck-template.png)
+![生成进度](docs/screenshots/06-generating.png)
+
+**画布编辑器**：左侧真实页面缩略图（增删/排序），中间画布拖拽/缩放/双击改字，右侧属性面板；撤销重做、1.5s 防抖自动保存、编辑后免费重新导出 pptx
+
+![画布编辑器](docs/screenshots/07-editor.png)
+
 ## 技术栈
 
 - **后端**：FastAPI + SQLAlchemy + MySQL + python-pptx + openai SDK（uv 管理依赖）
