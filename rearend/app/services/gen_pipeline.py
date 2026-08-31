@@ -41,7 +41,7 @@ FILL_SYSTEM = """根据PPT大纲与资料，输出指定页面的详细内容JSO
 规则：bullets 每条不超过60字、不超过6条；title 不超过28字；语言与资料一致。"""
 
 
-def _set_stage(db: Session, job: GenJob, deck: Deck, stage: str):
+def _set_stage(db: Session, job: GenJob, stage: str):
     """推进阶段：写库后前端轮询立刻能看到进度变化。"""
     job.stage = stage
     db.commit()
@@ -79,14 +79,14 @@ async def run_generation(job_id: int, deck_id: int, prompt: str, template_id: st
                         for u in uploads if u.kind == "image"]
 
         # ---------- ② outlining：LLM 规划大纲 ----------
-        _set_stage(db, job, deck, "outlining")
+        _set_stage(db, job, "outlining")
         outline_user = f"用户提示词：{prompt}\n\n参考资料：\n{material}"
         outline_data = await llm.chat_json(
             OUTLINE_SYSTEM, outline_user, validator=Outline.model_validate)
         outline = Outline.model_validate(outline_data)
 
         # ---------- ③ filling：分页并发填充 ----------
-        _set_stage(db, job, deck, "filling")
+        _set_stage(db, job, "filling")
         sem = asyncio.Semaphore(FILL_CONCURRENCY)
 
         async def fill_with_sem(pg):
@@ -98,7 +98,7 @@ async def run_generation(job_id: int, deck_id: int, prompt: str, template_id: st
         semantic = DeckSemantic(title=outline.title, subtitle=outline.subtitle, pages=pages)
 
         # ---------- ④ rendering：版式引擎 + pptx ----------
-        _set_stage(db, job, deck, "rendering")
+        _set_stage(db, job, "rendering")
         deck_json = layout_engine.semantic_to_deck(semantic, template_id)
 
         # 过滤 LLM 幻觉出的无效图片引用（不存在的 upload_id）：
