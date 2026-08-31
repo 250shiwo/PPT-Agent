@@ -8,3 +8,4 @@ __pycache__/
 rearend/.pytest_tmp/
 frontend/node_modules/
 frontend/dist/
+.codebuddy/
