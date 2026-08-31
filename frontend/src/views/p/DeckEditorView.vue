@@ -17,9 +17,9 @@
       </el-result>
     </div>
 
-    <!-- 完成：画布编辑器（Task 16 实现，先占位） -->
+    <!-- 完成：画布编辑器 -->
     <div v-else-if="deck.status === 'ready'">
-      <EditorCanvasPlaceholder :deck="deck" />
+      <EditorShell />
     </div>
     <div v-else class="center"><el-empty description="草稿，请先提交生成" /></div>
   </div>
@@ -29,7 +29,7 @@
 import { onMounted, onUnmounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import api from '../../api'
-import EditorCanvasPlaceholder from '../../components/editor/EditorCanvasPlaceholder.vue'
+import EditorShell from '../../components/editor/EditorShell.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -59,7 +59,7 @@ async function load() {
 
 async function retry() {
   await api.post(`/p/${token}/decks/${deckId}/generate`,
-    { prompt: window.__lastPrompt || '重新生成', template_id: deck.value.template_id || 'business_blue' })
+    { prompt: localStorage.getItem('lastPrompt:' + deckId) || '重新生成', template_id: deck.value.template_id || 'business_blue' })
   deck.value.status = 'generating'
   load()
 }

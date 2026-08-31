@@ -94,6 +94,7 @@ async function generate() {
   try {
     await api.post(`/p/${token}/decks/${deckId.value}/generate`,
       { prompt: prompt.value, template_id: templateId.value })
+    localStorage.setItem('lastPrompt:' + deckId.value, prompt.value)
     router.push(`/p/${token}/deck/${deckId.value}`)
   } finally {
     generating.value = false
