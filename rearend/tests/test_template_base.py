@@ -59,3 +59,13 @@ def test_element_ids_unique():
     els = t.build_elements("two_col", page, {})
     ids = [e.id for e in els]
     assert len(ids) == len(set(ids))
+
+
+def test_all_four_templates():
+    """四套模板全部注册，且每套都能产出封面元素。"""
+    from app.templates_def import all_templates
+    assert {t.id for t in all_templates()} == {"business_blue", "minimal_bw", "tech_dark", "fresh_edu"}
+    for t in all_templates():
+        page = SemanticPage(layout="cover", title="T")
+        els = t.build_elements("cover", page, {"title": "T"})
+        assert els
