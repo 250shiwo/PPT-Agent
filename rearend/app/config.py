@@ -9,6 +9,7 @@ from functools import lru_cache
 from pathlib import Path
 from urllib.parse import quote_plus
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings
 
 # .env 的绝对路径：锚定到 rearend/ 目录（本文件在 rearend/app/ 下）。
@@ -35,6 +36,17 @@ class Settings(BaseSettings):
     llm_model: str = ""
     # 视觉模型（用于理解用户上传的图片资料），留空则复用 llm_model
     vlm_model: str = ""
+    # 生成温度。留空（LLM_TEMPERATURE=）则不向 API 传 temperature 参数——
+    # 部分推理模型只允许默认值（如 temperature=1），显式传值会被 400 拒绝
+    llm_temperature: float | None = 0.3
+
+    @field_validator("llm_temperature", mode="before")
+    @classmethod
+    def _empty_str_to_none(cls, v):
+        """.env 里写 LLM_TEMPERATURE=（空字符串）时按 None 处理，而非校验报错。"""
+        if v is None or (isinstance(v, str) and not v.strip()):
+            return None
+        return v
 
     # ---------- 管理端 ----------
     admin_password: str = "change-me"  # 管理后台登录密码

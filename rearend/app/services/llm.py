@@ -2,6 +2,7 @@
 
 通过 .env 的 LLM_BASE_URL / LLM_API_KEY / LLM_MODEL 可切换任意兼容厂商
 （DeepSeek / 智谱 GLM / Kimi 等），代码零改动。
+LLM_TEMPERATURE 留空则不向 API 传 temperature（兼容只允许默认值的推理模型）。
 
 两个核心能力：
     chat_json     —— 强制 JSON 输出 + Pydantic 校验 + 自动重试（最多 3 次）
@@ -45,7 +46,7 @@ def _client_completions():
 
 
 async def chat_json(system: str, user: str, validator: Callable | None = None,
-                    temperature: float = 0.3) -> dict:
+                    temperature: float | None = None) -> dict:
     """调用 LLM 并要求返回 JSON 对象。
 
     Args:
@@ -53,6 +54,8 @@ async def chat_json(system: str, user: str, validator: Callable | None = None,
         user:   用户内容（提示词 + 资料）
         validator: 可选的 Pydantic 校验函数（如 Outline.model_validate），
                    校验失败会带着错误信息重试，让模型自我修正
+        temperature: 本调用显式指定温度；None 则用 .env 的 LLM_TEMPERATURE，
+                     若配置也为空则不向 API 传该参数（部分推理模型只允许默认值）
     Returns:
         解析后的 dict（已通过 validator 校验）
     Raises:
@@ -62,6 +65,8 @@ async def chat_json(system: str, user: str, validator: Callable | None = None,
         {"role": "system", "content": system},
         {"role": "user", "content": user},
     ]
+    # 温度优先级：显式参数 > .env 配置；都为 None 则不传
+    temp = temperature if temperature is not None else settings.llm_temperature
     last_err = ""
     for _ in range(MAX_ATTEMPTS):
         # 重试时把上次的错误追加进对话，模型能针对性修正
@@ -69,12 +74,14 @@ async def chat_json(system: str, user: str, validator: Callable | None = None,
             {"role": "user",
              "content": f"你上次的输出不合规：{last_err}。请重新输出合法 JSON。"}
         ]
-        resp = await _client_completions().create(
+        kwargs = dict(
             model=settings.llm_model,
             response_format={"type": "json_object"},  # 强制 JSON 模式（主流厂商均支持）
-            temperature=temperature,
             messages=msgs,
         )
+        if temp is not None:
+            kwargs["temperature"] = temp
+        resp = await _client_completions().create(**kwargs)
         content = resp.choices[0].message.content or ""
         try:
             data = json.loads(content)

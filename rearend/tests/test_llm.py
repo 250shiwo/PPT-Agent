@@ -87,3 +87,30 @@ async def test_chat_json_gives_up(patch_llm):
     patch_llm("bad", "bad", "bad")
     with pytest.raises(llm.LLMError):
         await llm.chat_json("sys", "user")
+
+
+async def test_chat_json_omits_temperature_when_disabled(patch_llm, monkeypatch):
+    """llm_temperature 配置为空时，请求不携带 temperature 参数。
+
+    部分推理模型只允许 temperature=1，显式传值会被 400 拒绝。
+    """
+    fake = patch_llm('{"a": 1}')
+    monkeypatch.setattr(llm.settings, "llm_temperature", None)
+    await llm.chat_json("sys", "user")
+    assert "temperature" not in fake.calls[0]
+
+
+async def test_chat_json_sends_configured_temperature(patch_llm, monkeypatch):
+    """配置了数值时，按配置传递 temperature。"""
+    fake = patch_llm('{"a": 1}')
+    monkeypatch.setattr(llm.settings, "llm_temperature", 0.7)
+    await llm.chat_json("sys", "user")
+    assert fake.calls[0]["temperature"] == 0.7
+
+
+def test_llm_temperature_empty_string_becomes_none():
+    """.env 中 LLM_TEMPERATURE=（空）应解析为 None，而不是校验报错。"""
+    from app.config import Settings
+    assert Settings(llm_temperature="").llm_temperature is None
+    assert Settings(llm_temperature="  ").llm_temperature is None
+    assert Settings(llm_temperature="0.5").llm_temperature == 0.5
