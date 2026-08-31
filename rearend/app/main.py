@@ -1,13 +1,14 @@
 """FastAPI 应用入口。
 
 职责：创建 app、注册 CORS、挂载各路由模块。
-（路由在后续批次中逐步加入：admin 管理端 / p 用户端 / templates 模板列表）
+（用户端 p 路由与模板路由在后续批次加入）
 """
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
+from app.routers import admin
 
 app = FastAPI(title="PPTAgent")
 
@@ -19,6 +20,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# 管理端路由（登录 / Token 管理 / 统计）
+app.include_router(admin.router)
 
 
 @app.get("/api/health")

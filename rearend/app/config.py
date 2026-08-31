@@ -38,7 +38,8 @@ class Settings(BaseSettings):
 
     # ---------- 管理端 ----------
     admin_password: str = "change-me"  # 管理后台登录密码
-    jwt_secret: str = "change-me-secret"  # JWT 签名密钥，部署时务必修改
+    # JWT 签名密钥，部署时务必改成自己的随机串（需 ≥32 字节，否则 pyjwt 会告警）
+    jwt_secret: str = "change-me-secret-please-use-32-bytes-or-longer"
 
     # ---------- 存储 ----------
     upload_dir: str = "uploads"  # 用户上传资料保存目录（相对于 rearend/）
