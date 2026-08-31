@@ -1,0 +1,30 @@
+[project]
+name = "pptagent-backend"
+version = "0.1.0"
+description = "PPTAgent 按次生成 PPT 服务后端"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "sqlalchemy>=2.0",
+    "pymysql>=1.1",
+    "cryptography>=43",
+    "python-pptx>=1.0",
+    "python-docx>=1.1",
+    "pypdf>=5.0",
+    "pillow>=10.4",
+    "openai>=1.40",
+    "python-multipart>=0.0.9",
+    "pydantic-settings>=2.4",
+    "pyjwt>=2.9",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "httpx>=0.27",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

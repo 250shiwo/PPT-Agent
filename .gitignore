@@ -1,0 +1,8 @@
+.env
+rearend/.venv/
+rearend/uploads/
+rearend/pptx_outputs/
+rearend/__pycache__/
+rearend/pytest_cache/
+frontend/node_modules/
+frontend/dist/
