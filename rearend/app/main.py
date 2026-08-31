@@ -1,14 +1,17 @@
 """FastAPI 应用入口。
 
-职责：创建 app、注册 CORS、挂载各路由模块。
-（用户端 p 路由与模板路由在后续批次加入）
+职责：创建 app、注册 CORS、挂载路由（admin / templates / p）与静态目录。
+生产环境再把前端构建产物挂到根路径（见集成批次）。
 """
+
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
-from app.routers import admin
+from app.routers import admin, p, templates
 
 app = FastAPI(title="PPTAgent")
 
@@ -21,8 +24,15 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# 管理端路由（登录 / Token 管理 / 统计）
-app.include_router(admin.router)
+# 三个路由模块
+app.include_router(admin.router)      # 管理端（JWT 鉴权）
+app.include_router(templates.router)  # 模板列表（公开）
+app.include_router(p.router)          # 用户端（token 鉴权）
+
+# 上传文件静态目录：画布上的图片元素直接通过 /uploads/... 访问
+Path(settings.upload_dir).mkdir(exist_ok=True)
+Path(settings.pptx_dir).mkdir(exist_ok=True)
+app.mount("/uploads", StaticFiles(directory=settings.upload_dir), name="uploads")
 
 
 @app.get("/api/health")
