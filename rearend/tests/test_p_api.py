@@ -85,6 +85,32 @@ def test_full_flow(client, db_session, tmp_path, monkeypatch):
     assert r.status_code == 200
 
 
+def test_upload_too_large_400(client, db_session, tmp_path, monkeypatch):
+    """超过单文件大小上限 -> 400。"""
+    monkeypatch.setattr("app.routers.p.UPLOAD_ROOT", tmp_path)
+    monkeypatch.setattr("app.routers.p.MAX_BYTES", 10)
+    t = ts.issue_token(db_session, max_uses=1)
+    r = client.post(f"/api/p/{t.token}/decks")
+    deck_id = r.json()["id"]
+
+    r = client.post(f"/api/p/{t.token}/decks/{deck_id}/uploads",
+                    files={"file": ("big.txt", io.BytesIO(b"x" * 64), "text/plain")})
+    assert r.status_code == 400
+
+
+def test_upload_too_many_files_400(client, db_session, tmp_path, monkeypatch):
+    """超过每 deck 文件数上限 -> 400。"""
+    monkeypatch.setattr("app.routers.p.UPLOAD_ROOT", tmp_path)
+    monkeypatch.setattr("app.routers.p.MAX_FILES_PER_DECK", 0)
+    t = ts.issue_token(db_session, max_uses=1)
+    r = client.post(f"/api/p/{t.token}/decks")
+    deck_id = r.json()["id"]
+
+    r = client.post(f"/api/p/{t.token}/decks/{deck_id}/uploads",
+                    files={"file": ("a.txt", io.BytesIO(b"hi"), "text/plain")})
+    assert r.status_code == 400
+
+
 def test_ownership_protection(client, db_session):
     """越权防护：别人的 deck 通过自己的 token 访问 -> 403。"""
     t1 = ts.issue_token(db_session, max_uses=1)

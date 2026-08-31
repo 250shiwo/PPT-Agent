@@ -16,7 +16,7 @@
                 @close="files.splice(files.indexOf(f), 1)">{{ f.name }}</el-tag>
         <div class="nav">
           <el-button @click="$router.back()">取消</el-button>
-          <el-button type="primary" @click="createDeckAndUpload">下一步</el-button>
+          <el-button type="primary" :loading="creating" @click="createDeckAndUpload">下一步</el-button>
         </div>
       </div>
 
@@ -66,6 +66,7 @@ const prompt = ref('')
 const templates = ref([])
 const templateId = ref('')
 const generating = ref(false)
+const creating = ref(false)
 const deckId = ref(null)
 
 onMounted(async () => {
@@ -79,14 +80,20 @@ function onFilePicked(file) {
 }
 
 async function createDeckAndUpload() {
-  const d = await api.post(`/p/${token}/decks`)
-  deckId.value = d.id
-  for (const f of files.value) {
-    const fd = new FormData()
-    fd.append('file', f.raw, f.name)
-    await api.post(`/p/${token}/decks/${deckId.value}/uploads`, fd)
+  if (deckId.value) { step.value = 1; return }  // 已建过 deck（回退/重复点击）：直接进下一步
+  creating.value = true
+  try {
+    const d = await api.post(`/p/${token}/decks`)
+    deckId.value = d.id
+    for (const f of files.value) {
+      const fd = new FormData()
+      fd.append('file', f.raw, f.name)
+      await api.post(`/p/${token}/decks/${deckId.value}/uploads`, fd)
+    }
+    step.value = 1
+  } finally {
+    creating.value = false
   }
-  step.value = 1
 }
 
 async function generate() {

@@ -67,7 +67,7 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import api from '../../api'
 
 const stats = ref({})
@@ -105,10 +105,15 @@ async function create() {
   }
 }
 
-function copyLink(row) {
+async function copyLink(row) {
   const link = `${location.origin}/p/${row.token}`
-  navigator.clipboard.writeText(link)
-  ElMessage.success(`链接已复制：${link}`)
+  try {
+    await navigator.clipboard.writeText(link)
+    ElMessage.success(`链接已复制：${link}`)
+  } catch {
+    // 非 HTTPS 环境 clipboard 不可用：弹窗展示链接，保证不丢
+    ElMessageBox.alert(link, '请手动复制链接')
+  }
 }
 
 async function toggle(row) {

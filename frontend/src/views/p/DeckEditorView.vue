@@ -46,14 +46,21 @@ const stageTexts = { parsing: '正在解析资料...', outlining: '正在规划�
                      filling: '正在撰写内容...', rendering: '正在渲染 PPT...' }
 
 async function load() {
-  const d = await api.get(`/p/${token}/decks/${deckId}`)
-  deck.value = d
-  if (d.stage && stageMap[d.stage] !== undefined) {
-    stagePercent.value = stageMap[d.stage]
-    stageText.value = stageTexts[d.stage]
-  }
-  if (d.status === 'generating') {
-    timer = setTimeout(load, 2000)
+  try {
+    const d = await api.get(`/p/${token}/decks/${deckId}`)
+    deck.value = d
+    if (d.stage && stageMap[d.stage] !== undefined) {
+      stagePercent.value = stageMap[d.stage]
+      stageText.value = stageTexts[d.stage]
+    }
+    if (d.status === 'generating') {
+      timer = setTimeout(load, 2000)
+    }
+  } catch {
+    // 瞬时网络错误（拦截器已弹 toast）：仍在生成中则 3 秒后重试，避免进度页卡死
+    if (!deck.value.status || deck.value.status === 'generating') {
+      timer = setTimeout(load, 3000)
+    }
   }
 }
 

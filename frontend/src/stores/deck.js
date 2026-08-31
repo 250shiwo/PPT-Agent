@@ -43,11 +43,15 @@ export const useDeckStore = defineStore('deck', {
       if (!this.history.length) return
       this.future.push(JSON.stringify(this.deck))
       this.deck = JSON.parse(this.history.pop())
+      this.dirty = true
+      this.queueSave()
     },
     redo() {
       if (!this.future.length) return
       this.history.push(JSON.stringify(this.deck))
       this.deck = JSON.parse(this.future.pop())
+      this.dirty = true
+      this.queueSave()
     },
     patchElement(elId, patch) {
       const el = this.page.elements.find((e) => e.id === elId)

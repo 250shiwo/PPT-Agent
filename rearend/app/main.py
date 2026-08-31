@@ -65,6 +65,7 @@ class SPAStaticFiles(StaticFiles):
 # 否则回退到仓库内的 frontend/dist（本地单端口联调）。
 _dist = Path(__file__).resolve().parent.parent / "static"
 if not _dist.exists():
-    _dist = Path("../frontend/dist").resolve()
+    # 锚定本文件位置（rearend/app/main.py -> parents[2] 即仓库根），不依赖启动 CWD
+    _dist = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 if _dist.exists():
     app.mount("/", SPAStaticFiles(directory=str(_dist), html=True), name="spa")

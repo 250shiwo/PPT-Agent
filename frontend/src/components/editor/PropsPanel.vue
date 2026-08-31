@@ -38,16 +38,28 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useDeckStore } from '../../stores/deck'
 import api from '../../api'
 
 const store = useDeckStore()
 const url = computed(() => store.selectedEl?.type === 'image' ? store.imageUrl(store.selectedEl.image_upload_id) : '')
 
-function onText(v) { store.patchElement(store.selectedEl.id, { text: v }) }
+// patchElement 不自动快照：面板编辑前按"每个元素一次"补快照，避免 undo 吞掉面板修改
+const snappedFor = ref(null)
+watch(() => store.selId, () => { snappedFor.value = null })
+
+function snapOnce() {
+  if (snappedFor.value !== store.selectedEl.id) {
+    store.snapshot()
+    snappedFor.value = store.selectedEl.id
+  }
+}
+
+function onText(v) { snapOnce(); store.patchElement(store.selectedEl.id, { text: v }) }
 function onStyle(key, v) {
   const el = store.selectedEl
+  snapOnce()
   const style = { ...(el.style || {}), [key]: v }
   store.patchElement(el.id, { style })
 }
