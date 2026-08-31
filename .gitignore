@@ -5,5 +5,6 @@ rearend/pptx_outputs/
 __pycache__/
 *.pyc
 .pytest_cache/
+rearend/.pytest_tmp/
 frontend/node_modules/
 frontend/dist/

@@ -16,6 +16,14 @@ from sqlalchemy.pool import StaticPool
 from app.db import Base, get_db
 from app.main import app
 
+# 异步测试统一走 asyncio 后端（test_llm.py 等异步用例需要）
+pytest_plugins = ("anyio",)
+
+
+@pytest.fixture(scope="session")
+def anyio_backend():
+    return "asyncio"
+
 
 @pytest.fixture
 def db_engine():

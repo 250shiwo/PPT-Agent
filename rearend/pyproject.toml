@@ -28,3 +28,5 @@ dev = [
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+# 临时目录放项目内：系统 Temp 下的 pytest 目录 ACL 异常（拒绝访问），绕开它
+addopts = "--basetemp=.pytest_tmp"
